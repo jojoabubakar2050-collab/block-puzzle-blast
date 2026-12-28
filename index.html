@@ -9,6 +9,17 @@
 <style>
 *{box-sizing:border-box;font-family:'Fredoka',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 body{margin:0;min-height:100dvh;background:linear-gradient(#1e40af,#2563eb 55%,#1d4ed8);color:#fff;overflow:hidden}
+#splash{position:fixed;inset:0;background:linear-gradient(#1d4ed8,#0284c7);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s;padding-bottom:18dvh}
+.slogo{font-size:64px;font-weight:700;line-height:.95;letter-spacing:-2px;text-shadow:0 5px #0004}
+.slogo i{font-style:normal;position:relative}
+.slogo i:nth-child(1){color:#f59e0b}.slogo i:nth-child(2){color:#38bdf8}.slogo i:nth-child(3){color:#ef4444}.slogo i:nth-child(4){color:#facc15}.slogo i:nth-child(5){color:#c084fc}
+.crown2{position:absolute;top:-34px;left:2px;font-size:34px;transform:rotate(-8deg)}
+.blast{font-size:52px;font-weight:700;color:#22d3ee;line-height:1;letter-spacing:3px;font-style:italic;text-shadow:0 4px #0369a1}
+.sub{font-size:14px;font-weight:600;color:#7dd3fc;letter-spacing:2px;margin-top:4px}
+.load{margin-top:90px;display:grid;grid-template-columns:repeat(3,26px);gap:3px;transform:rotate(-12deg);animation:bounce 1s infinite alternate}
+.load div{width:26px;height:26px;background:#facc15;border-radius:4px;box-shadow:inset 0 -4px #0003}
+.load div:nth-child(4){grid-column:1}
+@keyframes bounce{to{transform:rotate(-12deg) translateY(-14px)}}
 #app{max-width:430px;margin:auto;padding:14px 16px}
 .top{display:flex;justify-content:space-between;align-items:center}
 .crown{background:#0003;padding:6px 12px;border-radius:20px;font-size:17px;font-weight:600}
@@ -26,7 +37,6 @@ body{margin:0;min-height:100dvh;background:linear-gradient(#1e40af,#2563eb 55%,#
 .drag{position:fixed;z-index:9;pointer-events:none;display:grid;gap:3px;opacity:.95}
 .drag .mini{border-radius:7px}
 .btn{display:block;margin:8px auto;border:0;border-radius:16px;padding:13px 34px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(#4ade80,#16a34a);box-shadow:0 5px #14532d}
-.btn:active{transform:translateY(3px);box-shadow:0 2px #14532d}
 #home{position:fixed;inset:0;background:linear-gradient(#1e40af,#2563eb);z-index:20;text-align:center;padding-top:7dvh}
 .fox{font-size:64px}
 .logo{font-size:46px;font-weight:700;line-height:1.02;text-shadow:0 4px #0004}
@@ -38,6 +48,13 @@ body{margin:0;min-height:100dvh;background:linear-gradient(#1e40af,#2563eb 55%,#
 #over h1{font-size:36px;margin:0}
 </style></head>
 <body>
+<div id="splash">
+<div class="slogo"><i>B</i><i>L</i><i>O<span class="crown2">👑</span></i><i>C</i><i>K</i></div>
+<div class="blast">BLAST</div>
+<div class="sub">ADVENTURE MASTER</div>
+<div class="load"><div></div><div></div><div></div><div></div></div>
+</div>
+
 <div id="home">
 <div class="fox">🦊</div>
 <div class="logo"><span>Block</span> <span>Puzzle</span><br><span>Blast</span></div>
@@ -52,15 +69,12 @@ body{margin:0;min-height:100dvh;background:linear-gradient(#1e40af,#2563eb 55%,#
 
 <div id="app">
 <div class="top"><div class="crown">👑 <span class="best">0</span></div><button class="gear" onclick="location.reload()">⚙️</button></div>
-<div id="score">0</div>
-<div id="board"></div>
-<div id="msg"></div>
-<div id="tray"></div>
+<div id="score">0</div><div id="board"></div><div id="msg"></div><div id="tray"></div>
 </div>
-
 <div id="over"><h1>Game Over</h1><p style="font-size:20px">Score: <b id="final"></b></p><button class="btn" onclick="location.reload()">↻ PLAY AGAIN</button></div>
 
 <script>
+setTimeout(()=>{let s=document.getElementById('splash');s.style.opacity=0;setTimeout(()=>s.remove(),500)},2500);
 const S=8,COLORS=['#ef4444','#f97316','#facc15','#22c55e','#06b6d4','#3b82f6','#a855f7','#ec4899'];
 const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[2,1],[2,0]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0],[2,0]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]]];
 let board=Array.from({length:S},()=>Array(S).fill(null)),pieces=[],score=0,best=+localStorage.best||0;
@@ -83,8 +97,7 @@ function drag(e,i){
  let h=Math.max(...p.shape.map(a=>a[0]))+1,w=Math.max(...p.shape.map(a=>a[1]))+1;
  let d=document.createElement('div');d.className='drag';d.style.gridTemplateColumns=`repeat(${w},${cs}px)`;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=document.createElement('div'),on=p.shape.some(a=>a[0]==y&&a[1]==x);m.className='mini '+(on?'fill':'empty');m.style.width=m.style.height=cs+'px';if(on)m.style.background=p.color;d.append(m)}
- document.body.append(d);
- let pos=null;
+ document.body.append(d);let pos=null;
  function move(ev){
   let left=ev.clientX-w*cs/2,top=ev.clientY-h*cs-35;
   d.style.left=left+'px';d.style.top=top+'px';
@@ -93,5 +106,24 @@ function drag(e,i){
   document.querySelectorAll('.preview').forEach(c=>c.classList.remove('preview'));
   if(pos)p.shape.forEach(([y,x])=>document.querySelector(`[data-x="${ox+x}"][data-y="${oy+y}"]`).classList.add('preview'));
  }
- function up(){
-  removeEventListener('pointermove',move
+ function up(){removeEventListener('pointermove',move);removeEventListener('pointerup',up);d.remove();if(pos)place(i,pos[0],pos[1]);else draw()}
+ addEventListener('pointermove',move);addEventListener('pointerup',up);move(e);
+}
+function place(i,ox,oy){
+ let p=pieces[i];p.shape.forEach(([y,x])=>board[oy+y][ox+x]=p.color);score+=p.shape.length;pieces[i]=null;
+ let rows=[],cols=[];
+ for(let y=0;y<S;y++)if(board[y].every(Boolean))rows.push(y);
+ for(let x=0;x<S;x++)if(board.every(r=>r[x]))cols.push(x);
+ rows.forEach(y=>board[y].fill(null));cols.forEach(x=>board.forEach(r=>r[x]=null));
+ let lines=rows.length+cols.length;
+ if(lines){score+=lines*10+(lines>1?(lines-1)*20:0);$('msg').textContent=lines>1?'🔥 COMBO x'+lines+'!':'✨ Great!';setTimeout(()=>$('msg').textContent='',1200)}
+ if(score>best){best=score;localStorage.best=best}
+ if(pieces.every(x=>!x))newPieces();
+ draw();
+ let alive=pieces.some(p=>p&&board.some((r,y)=>r.some((c,x)=>can(p,x,y))));
+ if(!alive){$('final').textContent=score;$('over').style.display='block'}
+}
+showBest();draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>
