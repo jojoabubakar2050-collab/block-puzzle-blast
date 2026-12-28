@@ -10,16 +10,16 @@
   "theme_color": "#7c3aed",
   "icons": [
     {
-      "src": "received_2197516654187086.jpeg",
+      "src": "https://wsrv.nl/?url=jojoabubakar2050-collab.github.io/block-puzzle-blast/received_2197516654187086.jpeg&w=192&h=192&output=png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "received_2197516654187086.jpeg",
+      "src": "https://wsrv.nl/?url=jojoabubakar2050-collab.github.io/block-puzzle-blast/received_2197516654187086.jpeg&w=512&h=512&output=png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
