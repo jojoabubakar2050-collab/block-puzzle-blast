@@ -20,7 +20,7 @@ body{margin:0;font-family:Arial Black,Arial,sans-serif;text-align:center;color:#
 .big small{display:block;font-size:17px;margin-top:5px}
 .classic{background:linear-gradient(#4ade80,#16a34a);box-shadow:0 8px 0 #14532d,0 14px 20px #0006}
 .adventure{background:linear-gradient(#fdba74,#f97316);box-shadow:0 8px 0 #9a3412,0 14px 20px #0006}
-.big:active{transform:translateY(6px);box-shadow:0 2px 0 #0006}
+.big:active{transform:translateY(6px)}
 #game{display:none}
 #score{font-size:20px;background:#075985cc;display:inline-block;padding:8px 18px;border-radius:99px;margin:8px}
 #msg{min-height:26px;color:#fde047;font-weight:bold}
@@ -34,31 +34,38 @@ body{margin:0;font-family:Arial Black,Arial,sans-serif;text-align:center;color:#
 .piece .block,.piece .empty{width:26px;height:26px}
 .small{font-size:18px;font-weight:bold;padding:12px 24px;border:0;border-radius:99px;background:linear-gradient(#fde047,#f59e0b);box-shadow:0 5px 0 #92400e;color:#451a03;margin:5px}
 </style></head><body>
-
 <div id="home">
- <div class="top"><div class="coins">🪙 1,250</div><div class="gear">⚙️</div></div>
+ <div class="top"><div class="coins">🪙 1,250</div><div class="gear" onclick="sound('click')">⚙️</div></div>
  <div class="logo"><div class="a">BLOCK</div><div class="b">PUZZLE</div><div class="c">BLAST</div></div>
  <div class="fox">🦊</div>
  <button class="big classic" onclick="play(false)">▶ CLASSIC<small>👑 Best Score: <span id="bestHome">0</span></small></button>
- <button class="big adventure" onclick="play(true)">🗺️ ADVENTURE<small>May nakaharang na blocks!</small></button>
+ <button class="big adventure" onclick="play(true)">🗺️ ADVENTURE<small>Level 1 &nbsp; ⭐ 0</small></button>
 </div>
-
 <div id="game">
  <div class="top"><button class="small" onclick="home()">🏠 Home</button><div class="coins">🪙 <span id="coins">1250</span></div></div>
  <div id="score"></div><div id="msg"></div>
  <div id="board"></div><div id="pieces"></div>
- <button class="small" onclick="start()">🔄 New Game</button>
+ <button class="small" onclick="sound('click');start()">🔄 New Game</button>
  <p>Pindutin ang block, tapos pindutin kung saan ilalagay.</p>
 </div>
-
 <script>
+let AC;
+function tone(f,t=0,d=.15,type='sine',v=.25){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();let o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d)}catch(e){}}
+function sound(k){
+ if(k=='click'){tone(700,0,.08,'square',.12);tone(1050,.06,.1,'square',.12)}
+ if(k=='pick')tone(520,0,.08,'sine',.2);
+ if(k=='place'){tone(300,0,.1,'triangle',.3);tone(600,.05,.12,'triangle',.25)}
+ if(k=='blast')[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,.22,'triangle',.28));
+ if(k=='bad'){tone(180,0,.2,'sawtooth',.15);tone(140,.12,.25,'sawtooth',.15)}
+ if(k=='over')[392,330,262,196].forEach((f,i)=>tone(f,i*.18,.3,'triangle',.25));
+}
 const S=8,COLORS=["#ef4444","#f97316","#eab308","#22c55e","#06b6d4","#3b82f6","#a855f7","#ec4899"];
 const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[2,0],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]];
 let board,pieces,sel,score,coins=1250,adventure=false,best=+localStorage.best||0;
 const B=document.getElementById('board'),P=document.getElementById('pieces');
 document.getElementById('bestHome').textContent=best;
-function home(){document.getElementById('home').style.display='block';document.getElementById('game').style.display='none';document.getElementById('bestHome').textContent=best}
-function play(a){adventure=a;document.getElementById('home').style.display='none';document.getElementById('game').style.display='block';start()}
+function home(){sound('click');document.getElementById('home').style.display='block';document.getElementById('game').style.display='none';document.getElementById('bestHome').textContent=best}
+function play(a){sound('click');adventure=a;document.getElementById('home').style.display='none';document.getElementById('game').style.display='block';start()}
 function start(){board=Array.from({length:S},()=>Array(S).fill(''));score=0;sel=-1;
  if(adventure)for(let i=0;i<14;i++)board[Math.random()*S|0][Math.random()*S|0]=COLORS[Math.random()*COLORS.length|0];
  newPieces();draw()}
@@ -72,20 +79,22 @@ function draw(){
   let w=Math.max(...p.s.map(x=>x[1]))+1,h=Math.max(...p.s.map(x=>x[0]))+1,d=document.createElement('div');
   d.className='piece'+(i==sel?' sel':'');d.style.gridTemplateColumns=`repeat(${w},26px)`;
   for(let r=0;r<h;r++)for(let c=0;c<w;c++){let x=document.createElement('div'),on=p.s.some(([a,b])=>a==r&&b==c);x.className=on?'block':'empty';if(on)x.style.background=p.c;d.appendChild(x)}
-  d.onclick=()=>{sel=i;draw()};P.appendChild(d)});
+  d.onclick=()=>{sound('pick');sel=i;draw()};P.appendChild(d)});
 }
-function place(r,c){if(sel<0)return;let p=pieces[sel];if(!can(p,r,c)){msg('Hindi kasya diyan!');return}
- p.s.forEach(([x,y])=>board[r+x][c+y]=p.c);score+=p.s.length;pieces[sel]=null;sel=-1;clearLines();
+function place(r,c){if(sel<0)return;let p=pieces[sel];if(!can(p,r,c)){sound('bad');msg('Hindi kasya diyan!');return}
+ p.s.forEach(([x,y])=>board[r+x][c+y]=p.c);score+=p.s.length;pieces[sel]=null;sel=-1;
+ if(!clearLines())sound('place');
  if(pieces.every(x=>!x))newPieces();
  if(score>best){best=score;localStorage.best=best}
  draw();
- if(!pieces.some(p=>p&&board.some((row,i)=>row.some((_,j)=>can(p,i,j)))))msg('💥 Game Over! Score: '+score);
+ if(!pieces.some(p=>p&&board.some((row,i)=>row.some((_,j)=>can(p,i,j))))){sound('over');msg('💥 Game Over! Score: '+score)}
 }
 function clearLines(){let rows=[],cols=[];
  for(let i=0;i<S;i++){if(board[i].every(v=>v))rows.push(i);if(board.every(r=>r[i]))cols.push(i)}
  rows.forEach(r=>board[r].fill(''));cols.forEach(c=>board.forEach(r=>r[c]=''));
  let n=rows.length+cols.length;
- if(n){score+=n*10+(n>1?(n-1)*20:0);coins+=n*10;msg(n>1?'🔥 COMBO x'+n+'! 🪙+'+n*10:'✨ Blast! 🪙+'+n*10)}else msg('');
+ if(n){sound('blast');if(navigator.vibrate)navigator.vibrate(80);score+=n*10+(n>1?(n-1)*20:0);coins+=n*10;msg(n>1?'🔥 COMBO x'+n+'! 🪙+'+n*10:'✨ Blast! 🪙+'+n*10);return true}
+ msg('');return false;
 }
 function msg(t){document.getElementById('msg').textContent=t}
 </script></body></html>
