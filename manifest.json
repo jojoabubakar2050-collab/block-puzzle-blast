@@ -6,20 +6,26 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1e1b4b",
-  "theme_color": "#7c3aed",
+  "background_color": "#ffd6f2",
+  "theme_color": "#ff5da2",
   "icons": [
     {
-      "src": "https://wsrv.nl/?url=jojoabubakar2050-collab.github.io/block-puzzle-blast/received_2197516654187086.jpeg&w=192&h=192&output=png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://wsrv.nl/?url=jojoabubakar2050-collab.github.io/block-puzzle-blast/received_2197516654187086.jpeg&w=512&h=512&output=png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
