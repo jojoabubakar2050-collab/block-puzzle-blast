@@ -72,7 +72,7 @@ body{margin:0;min-height:100dvh;background:linear-gradient(#1e40af,#2563eb 55%,#
 
 <div id="app">
 <div class="top"><div class="crown">👑 <span class="best">0</span></div>
-<div><button class="gear" id="sndBtn" onclick="toggleSound()">🔊</button><button class="gear" onclick="location.reload()">⚙️</button></div></div>
+<div><button class="gear" id="musBtn" onclick="toggleMusic()">🎵</button><button class="gear" id="sndBtn" onclick="toggleSound()">🔊</button><button class="gear" onclick="location.reload()">⚙️</button></div></div>
 <div id="score">0</div><div id="info"></div>
 <div id="barWrap"><div id="bar"></div></div>
 <div id="board"></div><div id="msg"></div><div id="tray"></div>
@@ -82,24 +82,41 @@ body{margin:0;min-height:100dvh;background:linear-gradient(#1e40af,#2563eb 55%,#
 <button class="btn" id="overBtn" onclick="location.reload()">↻ PLAY AGAIN</button></div>
 
 <script>
-let AC=null,soundOn=true;
+let AC=null,soundOn=true,musicOn=true,musicTimer=null,step=0;
 function tone(f,t=0,d=.12,type='sine',v=.18){
- if(!soundOn)return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ if(!f)return;
+ AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  if(AC.state=='suspended')AC.resume();
  let o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;
  o.type=type;o.frequency.setValueAtTime(f,s);
  g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
  o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d);
 }
+function sTone(f,t,d,type,v){if(soundOn)tone(f,t,d,type,v)}
+const MEL=[523,0,659,784,0,659,880,784,698,0,880,784,659,587,523,0,587,0,698,880,784,659,587,659,523,0,0,0,392,0,523,0];
+const BASS=[131,0,0,196,175,0,0,196,147,0,0,196,131,0,196,0];
+function startMusic(){
+ if(musicTimer||!musicOn)return;
+ musicTimer=setInterval(()=>{
+  tone(MEL[step%MEL.length],0,.22,'triangle',.055);
+  if(step%2==0)tone(BASS[(step/2)%BASS.length],0,.35,'sine',.07);
+  step++;
+ },240);
+}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null}
+function toggleMusic(){
+ musicOn=!musicOn;$('musBtn').textContent=musicOn?'🎵':'🔇';
+ musicOn?startMusic():stopMusic();
+}
 const vib=p=>navigator.vibrate&&navigator.vibrate(p);
 const sfx={
- click:()=>tone(650,0,.08,'triangle'),pick:()=>tone(500,0,.07,'triangle'),
- place:()=>{tone(180,0,.12,'sine',.3);tone(320,.03,.08,'triangle')},
- bad:()=>tone(160,0,.15,'sawtooth',.08),
- clear:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,i*.07,.16,'triangle'))},
- combo:()=>{[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,i*.06,.18,'triangle'))},
- win:()=>{[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,i*.1,.2,'triangle'))},
- over:()=>{[392,330,262,196].forEach((f,i)=>tone(f,i*.16,.25,'triangle'))}
+ click:()=>sTone(650,0,.08,'triangle'),pick:()=>sTone(500,0,.07,'triangle'),
+ place:()=>{sTone(180,0,.12,'sine',.3);sTone(320,.03,.08,'triangle')},
+ bad:()=>sTone(160,0,.15,'sawtooth',.08),
+ clear:()=>{[523,659,784,1046].forEach((f,i)=>sTone(f,i*.07,.16,'triangle'))},
+ combo:()=>{[523,659,784,1046,1318,1568].forEach((f,i)=>sTone(f,i*.06,.18,'triangle'))},
+ win:()=>{[523,659,784,1046,784,1046,1318].forEach((f,i)=>sTone(f,i*.1,.2,'triangle'))},
+ over:()=>{[392,330,262,196].forEach((f,i)=>sTone(f,i*.16,.25,'triangle'))}
 };
 function toggleSound(){soundOn=!soundOn;$('sndBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)sfx.click()}
 setTimeout(()=>{let s=$('splash');s.style.opacity=0;setTimeout(()=>s.remove(),500)},2500);
@@ -112,10 +129,10 @@ const $=id=>document.getElementById(id);
 $('lvlHome').textContent=level;
 function showBest(){document.querySelectorAll('.best').forEach(e=>e.textContent=best)}
 function start(m){
- sfx.click();vib(30);mode=m;ended=false;$('home').style.display='none';
+ sfx.click();startMusic();vib(30);mode=m;ended=false;$('home').style.display='none';
  if(mode=='adventure'){target=3+level*2;linesDone=0;$('barWrap').style.display='block'}
  if(mode=='challenge'){$('barWrap').style.display='block';timeLeft=90;
-  timer=setInterval(()=>{timeLeft--;if(timeLeft<=10&&timeLeft>0)tone(900,0,.07,'square',.06);drawInfo();if(timeLeft<=0)endGame("⏰ Time's Up!")},1000)}
+  timer=setInterval(()=>{timeLeft--;if(timeLeft<=10&&timeLeft>0)sTone(900,0,.07,'square',.06);drawInfo();if(timeLeft<=0)endGame("⏰ Time's Up!")},1000)}
  newPieces();draw();
 }
 function drawInfo(){
@@ -153,7 +170,7 @@ function drag(e,i){
  addEventListener('pointermove',move);addEventListener('pointerup',up);move(e);
 }
 function endGame(title){
- if(ended)return;ended=true;clearInterval(timer);sfx.over();vib([100,60,150]);
+ if(ended)return;ended=true;clearInterval(timer);stopMusic();sfx.over();vib([100,60,150]);
  $('overTitle').textContent=title;$('overText').innerHTML='Score: <b>'+score+'</b>';
  $('overBtn').textContent='↻ PLAY AGAIN';$('overBtn').onclick=()=>location.reload();
  $('over').style.display='block';
@@ -177,7 +194,7 @@ function place(i,ox,oy){
  if(pieces.every(x=>!x))newPieces();
  draw();
  if(mode=='adventure'&&linesDone>=target){
-  ended=true;sfx.win();vib([80,50,80,50,160]);level++;localStorage.level=level;
+  ended=true;stopMusic();sfx.win();vib([80,50,80,50,160]);level++;localStorage.level=level;
   $('overTitle').textContent='⭐ Level Complete!';
   $('overText').innerHTML='Next: <b>Level '+level+'</b> • Score: <b>'+score+'</b>';
   $('overBtn').textContent='▶ NEXT LEVEL';$('overBtn').onclick=()=>location.reload();
