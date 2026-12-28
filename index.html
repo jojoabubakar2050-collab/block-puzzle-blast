@@ -7,26 +7,32 @@
 <meta name="theme-color" content="#3155c4">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-body{margin:0;font-family:Arial,sans-serif;text-align:center;color:#fff;min-height:100vh;background:linear-gradient(#4a7de0,#3155c4 60%,#27439e);padding:14px}
-.top{display:flex;justify-content:space-between;align-items:center;font-weight:900}
-.crown{color:#ffd21f;font-size:25px;text-shadow:0 2px 0 #0005}
-.pill{background:#1e3a8acc;padding:8px 16px;border-radius:99px;color:#fde047}
-.gear{font-size:32px;background:none;border:0;color:#dbeafe}
-.logo{font-size:15vw;line-height:.92;font-weight:900;margin:14px 0 2px}
+body{margin:0;font-family:Arial,sans-serif;text-align:center;color:#fff;min-height:100vh;background:linear-gradient(#4a7de0,#3155c4 60%,#27439e);padding:14px;transition:.4s}
+body.pink{background:linear-gradient(#f9a8d4,#ec4899 60%,#9d174d)}
+body.green{background:linear-gradient(#86efac,#22c55e 60%,#166534)}
+body.dark{background:linear-gradient(#334155,#0f172a 65%,#020617)}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:900;gap:6px}
+.crown{color:#ffd21f;font-size:24px;text-shadow:0 2px 0 #0005}
+.pill{background:#0006;padding:8px 15px;border-radius:99px;color:#fde047;box-shadow:inset 0 0 0 2px #fff4}
+.gear{font-size:31px;background:#0005;border:0;color:#fff;width:52px;height:52px;border-radius:50%}
+.logo{font-size:15vw;line-height:.92;font-weight:900;margin:12px 0 2px}
 .logo .a{color:#fde047;text-shadow:0 5px 0 #b45309}
 .logo .b{color:#fff;text-shadow:0 5px 0 #b45309}
 .logo .c{color:#fb923c;text-shadow:0 5px 0 #9a3412}
-.fox{font-size:76px}
-.mode{display:block;width:min(92vw,430px);margin:12px auto;border:0;border-radius:24px;padding:17px;color:#fff;font-size:30px;font-weight:900;box-shadow:0 7px 0 #0005}
-.mode small{display:block;font-size:16px;margin-top:4px}
+.fox{font-size:72px;animation:bounce 1.6s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.mode{display:block;width:min(92vw,430px);margin:11px auto;border:0;border-radius:24px;padding:16px;color:#fff;font-size:29px;font-weight:900;box-shadow:0 7px 0 #0005,inset 0 3px 0 #fff8}
+.mode:active{transform:translateY(5px);box-shadow:0 2px 0 #0005}
+.mode small{display:block;font-size:15px;margin-top:4px}
 .classic{background:linear-gradient(#38bdf8,#0284c7)}
 .adventure{background:linear-gradient(#fdba74,#f97316)}
 .rankbtn{background:linear-gradient(#fde047,#f59e0b);color:#713f12}
-#game,#rank,#settings,#over{display:none}
+.shopbtn{background:linear-gradient(#e879f9,#a21caf)}
+.screen{display:none}
 #bigscore{font-size:58px;font-weight:900;line-height:1;margin:6px}
 #msg{min-height:24px;color:#fde047;font-weight:900}
 .wrap{position:relative;width:min(94vw,420px);margin:auto}
-#board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:7px;background:#1e2a5a;border-radius:10px;box-shadow:0 10px 25px #0007}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:7px;background:#1e2a5add;border-radius:12px;box-shadow:0 10px 25px #0007}
 .cell{aspect-ratio:1;border-radius:12%;background:#ffffff14}
 .block{border-radius:12%;box-shadow:inset 0 5px 0 #fff8,inset 5px 0 0 #fff3,inset 0 -6px 0 #0004,inset -5px 0 0 #0003;animation:pop .15s}
 @keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
@@ -37,24 +43,29 @@ body{margin:0;font-family:Arial,sans-serif;text-align:center;color:#fff;min-heig
 .piece{display:grid;gap:3px;padding:10px;border-radius:14px}
 .piece.sel{background:#ffffff35;transform:scale(1.13);box-shadow:0 0 0 3px #fff}
 .piece .block,.piece .empty{width:26px;height:26px}
-.small{font-size:17px;font-weight:900;padding:11px 20px;border:0;border-radius:99px;background:#facc15;color:#713f12;box-shadow:0 4px 0 #92400e;margin:5px}
-.trophy{font-size:105px;filter:drop-shadow(0 0 25px #facc15)}
-.row{display:flex;justify-content:space-between;width:min(94vw,430px);margin:9px auto;padding:14px 18px;border-radius:16px;background:#5b7fe0;font-weight:900;font-size:20px}
+.small{font-size:17px;font-weight:900;padding:11px 20px;border:0;border-radius:99px;background:linear-gradient(#fde047,#f59e0b);color:#713f12;box-shadow:0 4px 0 #92400e;margin:6px}
+.trophy{font-size:100px;filter:drop-shadow(0 0 25px #facc15)}
+.row{display:flex;justify-content:space-between;width:min(94vw,430px);margin:9px auto;padding:14px 18px;border-radius:16px;background:#ffffff2b;font-weight:900;font-size:19px}
 .row.me{background:linear-gradient(#fde047,#facc15);color:#713f12}
-.card{width:min(92vw,400px);margin:40px auto;background:#1e3a8a;border-radius:26px;padding:26px;box-shadow:0 12px 30px #0008}
+.card{width:min(94vw,420px);margin:26px auto;background:#1e3a8ae8;border-radius:26px;padding:24px;box-shadow:0 12px 30px #0008}
+.setrow{display:flex;justify-content:space-between;align-items:center;margin:18px 0;font-weight:900;font-size:18px;text-align:left}
+input[type=range]{width:52%;height:28px;accent-color:#facc15}
+.theme{width:72px;height:72px;border-radius:18px;border:3px solid #fff;font-size:30px;margin:6px;color:#fff;font-weight:900}
 </style></head><body>
 
-<div id="home">
- <div class="top"><div class="crown">👑 <span class="best">0</span></div><div class="pill">🪙 <span class="coins">1250</span></div><button class="gear" onclick="show('settings')">⚙️</button></div>
+<div id="home" class="screen">
+ <div class="top"><div class="crown">👑 <span class="best">0</span></div><div class="pill">🪙 <span class="coins">0</span></div><button class="gear" onclick="show('settings')">⚙️</button></div>
  <div class="logo"><div class="a">BLOCK</div><div class="b">PUZZLE</div><div class="c">BLAST</div></div>
  <div class="fox">🦊</div>
+ <button class="small" onclick="daily()">🎁 <span data-t="daily"></span> +500 🪙</button>
  <button class="mode classic" onclick="play(false)">🟦 CLASSIC<small><span data-t="best"></span>: <span class="best">0</span></small></button>
  <button class="mode adventure" onclick="play(true)">🗺️ ADVENTURE<small><span data-t="level"></span> <span id="lvl">1</span> &nbsp; ⭐ <span id="stars">0</span></small></button>
  <button class="mode rankbtn" onclick="showRank()">🏆 <span data-t="rank"></span><small data-t="ranksub"></small></button>
+ <button class="mode shopbtn" onclick="show('shop')">🛒 <span data-t="shop"></span><small data-t="shopsub"></small></button>
 </div>
 
-<div id="game">
- <div class="top"><div class="crown">👑 <span class="best">0</span></div><div class="pill">🪙 <span class="coins">1250</span></div><button class="gear" onclick="show('settings')">⚙️</button></div>
+<div id="game" class="screen">
+ <div class="top"><div class="crown">👑 <span class="best">0</span></div><div class="pill">🪙 <span class="coins">0</span></div><button class="gear" onclick="show('settings')">⚙️</button></div>
  <div id="bigscore">0</div><div id="msg"></div>
  <div class="wrap"><div id="board"></div><div id="combo"></div></div>
  <div id="pieces"></div>
@@ -63,87 +74,91 @@ body{margin:0;font-family:Arial,sans-serif;text-align:center;color:#fff;min-heig
  <p data-t="how"></p>
 </div>
 
-<div id="rank">
+<div id="rank" class="screen">
  <div class="trophy">🏆</div><h1 data-t="rank"></h1><div id="rows"></div>
  <button class="small" onclick="home()">🏠 <span data-t="home"></span></button>
 </div>
 
-<div id="settings"><div class="card">
+<div id="shop" class="screen"><div class="card">
+ <h1>🛒 <span data-t="shop"></span></h1>
+ <div class="pill">🪙 <span class="coins">0</span></div><br><br>
+ <button class="theme" style="background:#3155c4" onclick="theme('',0)">🟦<br><small>0</small></button>
+ <button class="theme" style="background:#ec4899" onclick="theme('pink',300)">🩷<br><small>300</small></button>
+ <button class="theme" style="background:#22c55e" onclick="theme('green',300)">🟩<br><small>300</small></button>
+ <button class="theme" style="background:#0f172a" onclick="theme('dark',500)">🌙<br><small>500</small></button>
+ <br><button class="small" onclick="home()">🏠 <span data-t="home"></span></button>
+</div></div>
+
+<div id="settings" class="screen"><div class="card">
  <h1>⚙️ <span data-t="settings"></span></h1>
- <button class="small" onclick="toggleSound()" id="soundBtn"></button><br>
- <button class="small" onclick="setLang('tl')">🇵🇭 Tagalog</button>
- <button class="small" onclick="setLang('en')">🇺🇸 English</button><br>
+ <div class="setrow"><span>🎵 <span data-t="music"></span></span><input type="range" id="musicVol" min="0" max="100"></div>
+ <div class="setrow"><span>🔊 <span data-t="sound"></span></span><input type="range" id="sfxVol" min="0" max="100"></div>
+ <div class="setrow"><span>📳 <span data-t="vibrate"></span></span><button class="small" id="vibBtn" onclick="toggleVib()"></button></div>
+ <div class="setrow"><span>🌐 <span data-t="language"></span></span><span>
+  <button class="small" onclick="setLang('tl')">🇵🇭 Tagalog</button>
+  <button class="small" onclick="setLang('en')">🇺🇸 English</button></span></div>
+ <button class="small" onclick="testSound()">🔊 <span data-t="test"></span></button><br>
  <button class="small" onclick="home()">🏠 <span data-t="home"></span></button>
 </div></div>
 
-<div id="over"><div class="card">
+<div id="over" class="screen"><div class="card">
  <div style="font-size:80px">💥</div><h1 data-t="over"></h1>
- <h2><span data-t="score"></span>: <span id="final">0</span></h2>
+ <h2>Score: <span id="final">0</span></h2>
  <button class="small" onclick="show('game');start()">🔄 <span data-t="again"></span></button>
  <button class="small" onclick="home()">🏠 <span data-t="home"></span></button>
 </div></div>
 
 <script>
 const T={
-tl:{best:"Pinakamataas na Score",level:"Antas",rank:"RANGGO",ranksub:"Sino pinaka-mataas ang score?",home:"Bahay",new:"Bagong Laro",how:"Pindutin ang block, tapos pindutin kung saan ilalagay.",settings:"Ayos",over:"Tapos na ang Laro!",score:"Score",again:"Ulitin",nofit:"Hindi kasya diyan!",blast:"Sabog!",sound:"Tunog",on:"Bukas",off:"Patay",you:"IKAW"},
-en:{best:"Best Score",level:"Level",rank:"LEADERBOARD",ranksub:"Who has the highest score?",home:"Home",new:"New Game",how:"Tap a block, then tap where to place it.",settings:"Settings",over:"Game Over!",score:"Score",again:"Play Again",nofit:"It does not fit there!",blast:"Blast!",sound:"Sound",on:"ON",off:"OFF",you:"YOU"}};
-let lang=localStorage.lang||'tl',soundOn=localStorage.sound!='0';
+tl:{best:"Pinakamataas na Score",level:"Antas",rank:"RANGGO",ranksub:"Sino pinaka-mataas ang score?",shop:"TINDAHAN",shopsub:"Bumili ng kulay gamit coins",daily:"Araw-araw na Bonus",home:"Bahay",new:"Bagong Laro",how:"Pindutin ang block, tapos pindutin kung saan ilalagay.",settings:"Ayos",music:"Musika",sound:"Tunog",vibrate:"Pag-vibrate",language:"Wika",test:"Subukan ang Tunog",over:"Tapos na ang Laro!",again:"Ulitin",nofit:"Hindi kasya diyan!",blast:"Sabog!",on:"BUKAS",off:"PATAY",you:"IKAW",claimed:"Nakuha mo na ngayon!",got:"+500 coins!",nomoney:"Kulang coins mo!"},
+en:{best:"Best Score",level:"Level",rank:"LEADERBOARD",ranksub:"Who has the highest score?",shop:"SHOP",shopsub:"Buy colors with coins",daily:"Daily Bonus",home:"Home",new:"New Game",how:"Tap a block, then tap where to place it.",settings:"Settings",music:"Music",sound:"Sound Effects",vibrate:"Vibration",language:"Language",test:"Test Sound",over:"Game Over!",again:"Play Again",nofit:"It does not fit there!",blast:"Blast!",on:"ON",off:"OFF",you:"YOU",claimed:"Already claimed today!",got:"+500 coins!",nomoney:"Not enough coins!"}};
+let lang=localStorage.lang||'tl';
+let musicVol=+(localStorage.musicVol??50),sfxVol=+(localStorage.sfxVol??80),vib=localStorage.vib!='0';
+let best=+localStorage.best||0,coins=+localStorage.coins||1250,level=+localStorage.level||1,stars=+localStorage.stars||0;
+document.body.className=localStorage.theme||'';
+const mv=document.getElementById('musicVol'),sv=document.getElementById('sfxVol');
+mv.value=musicVol;sv.value=sfxVol;
+mv.oninput=()=>{musicVol=+mv.value;localStorage.musicVol=musicVol;startMusic()};
+sv.oninput=()=>{sfxVol=+sv.value;localStorage.sfxVol=sfxVol;sound('pick')};
 function setLang(l){lang=l;localStorage.lang=l;applyLang();sound('click')}
 function applyLang(){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[lang][e.dataset.t]);
- document.getElementById('soundBtn').textContent='🔊 '+T[lang].sound+': '+(soundOn?T[lang].on:T[lang].off)}
-function toggleSound(){soundOn=!soundOn;localStorage.sound=soundOn?'1':'0';applyLang();sound('click')}
-let AC;
-function tone(f,t=0,d=.18){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();let o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.5,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d)}catch(e){}}
-function sound(k){
- if(k=='click'){tone(700,0,.1);tone(1050,.07,.12)}
- if(k=='pick')tone(540,0,.1);
- if(k=='place'){tone(320,0,.12);tone(640,.05,.14)}
- if(k=='blast')[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.07,.28));
- if(k=='bad'){tone(180,0,.2);tone(140,.12,.25)}
- if(k=='over')[392,330,262,196].forEach((f,i)=>tone(f,i*.2,.35));
+ document.getElementById('vibBtn').textContent=vib?T[lang].on:T[lang].off}
+function toggleVib(){vib=!vib;localStorage.vib=vib?'1':'0';applyLang();buzz(80)}
+function buzz(ms){if(vib&&navigator.vibrate)navigator.vibrate(ms)}
+let AC,musicTimer,noteI=0;
+function tone(f,t=0,d=.18,vol=.5){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();let o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(vol,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d)}catch(e){}}
+function sound(k){let v=sfxVol/100*.6;if(!v)return;
+ if(k=='click'){tone(700,0,.1,v);tone(1050,.07,.12,v)}
+ if(k=='pick')tone(540,0,.1,v);
+ if(k=='place'){tone(320,0,.12,v);tone(640,.05,.14,v)}
+ if(k=='blast')[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.07,.28,v));
+ if(k=='bad'){tone(180,0,.2,v);tone(140,.12,.25,v)}
+ if(k=='coin')[988,1319,1568].forEach((f,i)=>tone(f,i*.08,.2,v));
+ if(k=='over')[392,330,262,196].forEach((f,i)=>tone(f,i*.2,.35,v));
 }
+function testSound(){sound('blast');startMusic()}
+function startMusic(){clearInterval(musicTimer);if(!musicVol)return;
+ const notes=[262,330,392,523,392,330,294,392];
+ musicTimer=setInterval(()=>tone(notes[noteI++%notes.length],0,.35,musicVol/100*.18),420)}
+document.addEventListener('pointerdown',()=>startMusic(),{once:true});
+function daily(){let today=new Date().toDateString();
+ if(localStorage.daily==today){alert(T[lang].claimed);sound('bad');return}
+ localStorage.daily=today;coins+=500;localStorage.coins=coins;sound('coin');buzz(100);alert('🎁 '+T[lang].got);refresh()}
+function theme(name,price){if(price&&localStorage['theme_'+name]!='1'){
+  if(coins<price){alert(T[lang].nomoney);sound('bad');return}
+  coins-=price;localStorage.coins=coins;localStorage['theme_'+name]='1'}
+ document.body.className=name;localStorage.theme=name;sound('coin');refresh()}
 const S=8,COLORS=["#ef2b2b","#f97316","#ffd21f","#35d435","#22c8e5","#3b82f6","#a855f7","#ec4899"];
 const SHAPES=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[1,0],[2,0],[2,1]],[[0,1],[1,1],[2,0],[2,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]];
 let board,pieces,sel,score,comboN=0,adventure=false;
-let best=+localStorage.best||0,coins=+localStorage.coins||1250,level=+localStorage.level||1,stars=+localStorage.stars||0;
 const B=document.getElementById('board'),P=document.getElementById('pieces');
 function refresh(){document.querySelectorAll('.best').forEach(x=>x.textContent=best);
  document.querySelectorAll('.coins').forEach(x=>x.textContent=coins.toLocaleString());
  document.getElementById('lvl').textContent=level;document.getElementById('stars').textContent=stars}
-function show(id){sound('click');['home','game','rank','settings','over'].forEach(x=>document.getElementById(x).style.display=x==id?'block':'none');refresh();applyLang()}
+function show(id){sound('click');document.querySelectorAll('.screen').forEach(x=>x.style.display=x.id==id?'block':'none');refresh();applyLang()}
 function home(){show('home')}
 function showRank(){show('rank');
  let list=[['🥇 🦊 JOJO ('+T[lang].you+')',best,1],['🥈 😈 Arike',543],['🥉 🐸 Fomik',332],['4️⃣ 🐳 pikeliin',267],['5️⃣ 🦁 Lodan',245]].sort((a,b)=>b[1]-a[1]);
  document.getElementById('rows').innerHTML=list.map(x=>`<div class="row ${x[2]?'me':''}"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}
 function play(a){adventure=a;show('game');start()}
-function start(){board=Array.from({length:S},()=>Array(S).fill(''));score=0;comboN=0;sel=-1;
- if(adventure)for(let i=0;i<8+level*2;i++)board[Math.random()*S|0][Math.random()*S|0]=COLORS[Math.random()*COLORS.length|0];
- newPieces();draw()}
-function newPieces(){pieces=[0,1,2].map(()=>({s:SHAPES[Math.random()*SHAPES.length|0],c:COLORS[Math.random()*COLORS.length|0]}));sel=-1}
-function can(p,r,c){return p.s.every(([x,y])=>r+x<S&&c+y<S&&!board[r+x][c+y])}
-function draw(){document.getElementById('bigscore').textContent=score;refresh();
- B.innerHTML='';board.forEach((row,r)=>row.forEach((v,c)=>{let d=document.createElement('div');d.className='cell'+(v?' block':'');if(v)d.style.background=v;d.onclick=()=>place(r,c);B.appendChild(d)}));
- P.innerHTML='';pieces.forEach((p,i)=>{if(!p){P.appendChild(document.createElement('div'));return}
-  let w=Math.max(...p.s.map(x=>x[1]))+1,h=Math.max(...p.s.map(x=>x[0]))+1,d=document.createElement('div');
-  d.className='piece'+(i==sel?' sel':'');d.style.gridTemplateColumns=`repeat(${w},26px)`;
-  for(let r=0;r<h;r++)for(let c=0;c<w;c++){let x=document.createElement('div'),on=p.s.some(([a,b])=>a==r&&b==c);x.className=on?'block':'empty';if(on)x.style.background=p.c;d.appendChild(x)}
-  d.onclick=()=>{sound('pick');sel=i;draw()};P.appendChild(d)})}
-function place(r,c){if(sel<0)return;let p=pieces[sel];if(!can(p,r,c)){sound('bad');msg(T[lang].nofit);return}
- p.s.forEach(([x,y])=>board[r+x][c+y]=p.c);score+=p.s.length;pieces[sel]=null;sel=-1;
- if(!clearLines()){sound('place');comboN=0}
- if(pieces.every(x=>!x))newPieces();
- if(score>best){best=score;localStorage.best=best}
- if(adventure&&score>=level*100){stars++;level=Math.min(10,level+1);localStorage.level=level;localStorage.stars=stars;msg('⭐ '+T[lang].level+' '+level+'!')}
- draw();
- if(!pieces.some(p=>p&&board.some((row,i)=>row.some((_,j)=>can(p,i,j))))){sound('over');document.getElementById('final').textContent=score;setTimeout(()=>show('over'),600)}}
-function clearLines(){let rows=[],cols=[];
- for(let i=0;i<S;i++){if(board[i].every(v=>v))rows.push(i);if(board.every(r=>r[i]))cols.push(i)}
- rows.forEach(r=>board[r].fill(''));cols.forEach(c=>board.forEach(r=>r[c]=''));
- let n=rows.length+cols.length;
- if(n){sound('blast');if(navigator.vibrate)navigator.vibrate(90);comboN+=n;score+=n*10+(n>1?(n-1)*20:0);coins+=n*10;localStorage.coins=coins;
-  let c=document.getElementById('combo');c.innerHTML='COMBO<br>'+comboN;c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
-  msg('✨ '+T[lang].blast+' 🪙+'+n*10);return true}
- msg('');return false}
-function msg(t){document.getElementById('msg').textContent=t}
-show('home');
-</script></body></html>
+function start(){board=Array.from
