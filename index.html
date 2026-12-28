@@ -44,6 +44,7 @@ body.dark{background:linear-gradient(#334155,#0f172a 65%,#020617)}
 .piece.sel{background:#ffffff35;transform:scale(1.13);box-shadow:0 0 0 3px #fff}
 .piece .block,.piece .empty{width:26px;height:26px}
 .small{font-size:17px;font-weight:900;padding:11px 20px;border:0;border-radius:99px;background:linear-gradient(#fde047,#f59e0b);color:#713f12;box-shadow:0 4px 0 #92400e;margin:6px}
+.small:active{transform:translateY(3px);box-shadow:0 1px 0 #92400e}
 .trophy{font-size:100px;filter:drop-shadow(0 0 25px #facc15)}
 .row{display:flex;justify-content:space-between;width:min(94vw,430px);margin:9px auto;padding:14px 18px;border-radius:16px;background:#ffffff2b;font-weight:900;font-size:19px}
 .row.me{background:linear-gradient(#fde047,#facc15);color:#713f12}
@@ -113,34 +114,114 @@ const T={
 tl:{best:"Pinakamataas na Score",level:"Antas",rank:"RANGGO",ranksub:"Sino pinaka-mataas ang score?",shop:"TINDAHAN",shopsub:"Bumili ng kulay gamit coins",daily:"Araw-araw na Bonus",home:"Bahay",new:"Bagong Laro",how:"Pindutin ang block, tapos pindutin kung saan ilalagay.",settings:"Ayos",music:"Musika",sound:"Tunog",vibrate:"Pag-vibrate",language:"Wika",test:"Subukan ang Tunog",over:"Tapos na ang Laro!",again:"Ulitin",nofit:"Hindi kasya diyan!",blast:"Sabog!",on:"BUKAS",off:"PATAY",you:"IKAW",claimed:"Nakuha mo na ngayon!",got:"+500 coins!",nomoney:"Kulang coins mo!"},
 en:{best:"Best Score",level:"Level",rank:"LEADERBOARD",ranksub:"Who has the highest score?",shop:"SHOP",shopsub:"Buy colors with coins",daily:"Daily Bonus",home:"Home",new:"New Game",how:"Tap a block, then tap where to place it.",settings:"Settings",music:"Music",sound:"Sound Effects",vibrate:"Vibration",language:"Language",test:"Test Sound",over:"Game Over!",again:"Play Again",nofit:"It does not fit there!",blast:"Blast!",on:"ON",off:"OFF",you:"YOU",claimed:"Already claimed today!",got:"+500 coins!",nomoney:"Not enough coins!"}};
 let lang=localStorage.lang||'tl';
-let musicVol=+(localStorage.musicVol??50),sfxVol=+(localStorage.sfxVol??80),vib=localStorage.vib!='0';
+let musicVol=+(localStorage.musicVol??60),sfxVol=+(localStorage.sfxVol??90),vib=localStorage.vib!='0';
 let best=+localStorage.best||0,coins=+localStorage.coins||1250,level=+localStorage.level||1,stars=+localStorage.stars||0;
 document.body.className=localStorage.theme||'';
 const mv=document.getElementById('musicVol'),sv=document.getElementById('sfxVol');
 mv.value=musicVol;sv.value=sfxVol;
-mv.oninput=()=>{musicVol=+mv.value;localStorage.musicVol=musicVol;startMusic()};
-sv.oninput=()=>{sfxVol=+sv.value;localStorage.sfxVol=sfxVol;sound('pick')};
+mv.oninput=()=>{musicVol=+mv.value;localStorage.musicVol=musicVol;if(musicGain)musicGain.gain.value=musicVol/100*.5;startMusic()};
+sv.oninput=()=>{sfxVol=+sv.value;localStorage.sfxVol=sfxVol;if(sfxGain)sfxGain.gain.value=sfxVol/100;};
+sv.onchange=()=>sound('click');
 function setLang(l){lang=l;localStorage.lang=l;applyLang();sound('click')}
 function applyLang(){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[lang][e.dataset.t]);
  document.getElementById('vibBtn').textContent=vib?T[lang].on:T[lang].off}
-function toggleVib(){vib=!vib;localStorage.vib=vib?'1':'0';applyLang();buzz(80)}
+function toggleVib(){vib=!vib;localStorage.vib=vib?'1':'0';applyLang();buzz(80);sound('click')}
 function buzz(ms){if(vib&&navigator.vibrate)navigator.vibrate(ms)}
-let AC,musicTimer,noteI=0;
-function tone(f,t=0,d=.18,vol=.5){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();let o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(vol,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d)}catch(e){}}
-function sound(k){let v=sfxVol/100*.6;if(!v)return;
- if(k=='click'){tone(700,0,.1,v);tone(1050,.07,.12,v)}
- if(k=='pick')tone(540,0,.1,v);
- if(k=='place'){tone(320,0,.12,v);tone(640,.05,.14,v)}
- if(k=='blast')[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,i*.07,.28,v));
- if(k=='bad'){tone(180,0,.2,v);tone(140,.12,.25,v)}
- if(k=='coin')[988,1319,1568].forEach((f,i)=>tone(f,i*.08,.2,v));
- if(k=='over')[392,330,262,196].forEach((f,i)=>tone(f,i*.2,.35,v));
+
+/* ===== TUNOG PANG-SIKAT NA APP ===== */
+let AC,sfxGain,musicGain,echo,musicTimer,step=0;
+function audio(){
+ if(AC){if(AC.state=='suspended')AC.resume();return true}
+ try{
+  AC=new(window.AudioContext||window.webkitAudioContext)();
+  let comp=AC.createDynamicsCompressor();
+  comp.threshold.value=-18;comp.ratio.value=6;comp.connect(AC.destination);
+  sfxGain=AC.createGain();sfxGain.gain.value=sfxVol/100;sfxGain.connect(comp);
+  musicGain=AC.createGain();musicGain.gain.value=musicVol/100*.5;musicGain.connect(comp);
+  echo=AC.createDelay();echo.delayTime.value=.16;
+  let fb=AC.createGain();fb.gain.value=.25;
+  let wet=AC.createGain();wet.gain.value=.18;
+  echo.connect(fb).connect(echo);echo.connect(wet).connect(sfxGain);
+  return true;
+ }catch(e){return false}
 }
-function testSound(){sound('blast');startMusic()}
-function startMusic(){clearInterval(musicTimer);if(!musicVol)return;
- const notes=[262,330,392,523,392,330,294,392];
- musicTimer=setInterval(()=>tone(notes[noteI++%notes.length],0,.35,musicVol/100*.18),420)}
-document.addEventListener('pointerdown',()=>startMusic(),{once:true});
+function tone(f,t=0,d=.2,vol=.4,type='triangle',dest,slideTo){
+ if(!audio())return;
+ let now=AC.currentTime+t,o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,now);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,now+d);
+ g.gain.setValueAtTime(0,now);
+ g.gain.linearRampToValueAtTime(vol,now+.012);
+ g.gain.exponentialRampToValueAtTime(.001,now+d);
+ o.connect(g);g.connect(dest||sfxGain);
+ if(!dest)g.connect(echo);
+ o.start(now);o.stop(now+d+.05);
+}
+function noise(t=0,d=.35,vol=.35){
+ if(!audio())return;
+ let now=AC.currentTime+t,len=AC.sampleRate*d,buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
+ for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+ let src=AC.createBufferSource();src.buffer=buf;
+ let filter=AC.createBiquadFilter();filter.type='lowpass';
+ filter.frequency.setValueAtTime(3200,now);
+ filter.frequency.exponentialRampToValueAtTime(180,now+d);
+ let g=AC.createGain();g.gain.setValueAtTime(vol,now);
+ g.gain.exponentialRampToValueAtTime(.001,now+d);
+ src.connect(filter).connect(g).connect(sfxGain);src.start(now);
+}
+function sound(k){
+ if(!sfxVol)return;
+ if(k=='click'){ /* malambot na pop + sparkle */
+   tone(520,0,.09,.35,'sine',null,880);
+   tone(1568,.035,.12,.14,'sine');
+   tone(2093,.07,.14,.08,'sine');
+ }
+ if(k=='pick'){tone(660,0,.1,.28,'sine',null,990);tone(1320,.04,.1,.1,'sine')}
+ if(k=='place'){ /* kahoy na lagay ng block */
+   tone(240,0,.13,.5,'triangle',null,150);
+   tone(480,.02,.1,.3,'sine',null,360);
+   noise(0,.06,.08);
+ }
+ if(k=='blast'){
+   noise(0,.45,.4);
+   tone(120,0,.4,.55,'sine',null,45);
+   [523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.055,.32,.3,'triangle'));
+   [1568,2093,2637].forEach((f,i)=>tone(f,.18+i*.07,.35,.13,'sine'));
+ }
+ if(k=='bad'){tone(220,0,.16,.28,'sine',null,185);tone(185,.13,.22,.28,'sine',null,147)}
+ if(k=='coin')[1319,1568,2093,2637].forEach((f,i)=>tone(f,i*.06,.22,.22,'square'));
+ if(k=='over')[523,440,349,262].forEach((f,i)=>tone(f,i*.22,.4,.32,'triangle'));
+ if(k=='win')[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.11,.35,.32,'triangle'));
+}
+/* Music: C - Am - F - G, may bass + chords + melody */
+function startMusic(){
+ if(!audio()||musicTimer||!musicVol)return;
+ const chords=[[261,329,392],[220,261,329],[174,220,261],[196,246,293]];
+ const bass=[130,110,87,98];
+ const melody=[523,659,784,659, 440,523,659,523, 349,440,523,440, 392,493,587,493];
+ musicTimer=setInterval(()=>{
+   if(!musicVol)return;
+   let bar=(step/4|0)%4;
+   if(step%4==0){
+     tone(bass[bar],0,.9,.32,'sine',musicGain);
+     chords[bar].forEach(f=>tone(f,0,1.5,.07,'triangle',musicGain));
+   }
+   tone(melody[step%16],0,.34,.16,'triangle',musicGain);
+   if(step%2==0)noiseMusic();
+   step++;
+ },360);
+}
+function noiseMusic(){ /* mahinang shaker */
+ let now=AC.currentTime,len=AC.sampleRate*.04,buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
+ for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+ let s=AC.createBufferSource();s.buffer=buf;
+ let f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=6000;
+ let g=AC.createGain();g.gain.value=.035;
+ s.connect(f).connect(g).connect(musicGain);s.start(now);
+}
+document.addEventListener('pointerdown',()=>{audio();startMusic()});
+function testSound(){sound('click');setTimeout(()=>sound('blast'),220);startMusic()}
+
 function daily(){let today=new Date().toDateString();
  if(localStorage.daily==today){alert(T[lang].claimed);sound('bad');return}
  localStorage.daily=today;coins+=500;localStorage.coins=coins;sound('coin');buzz(100);alert('🎁 '+T[lang].got);refresh()}
@@ -161,4 +242,34 @@ function showRank(){show('rank');
  let list=[['🥇 🦊 JOJO ('+T[lang].you+')',best,1],['🥈 😈 Arike',543],['🥉 🐸 Fomik',332],['4️⃣ 🐳 pikeliin',267],['5️⃣ 🦁 Lodan',245]].sort((a,b)=>b[1]-a[1]);
  document.getElementById('rows').innerHTML=list.map(x=>`<div class="row ${x[2]?'me':''}"><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}
 function play(a){adventure=a;show('game');start()}
-function start(){board=Array.from
+function start(){board=Array.from({length:S},()=>Array(S).fill(''));score=0;comboN=0;sel=-1;
+ if(adventure)for(let i=0;i<8+level*2;i++)board[Math.random()*S|0][Math.random()*S|0]=COLORS[Math.random()*COLORS.length|0];
+ newPieces();draw()}
+function newPieces(){pieces=[0,1,2].map(()=>({s:SHAPES[Math.random()*SHAPES.length|0],c:COLORS[Math.random()*COLORS.length|0]}));sel=-1}
+function can(p,r,c){return p.s.every(([x,y])=>r+x<S&&c+y<S&&!board[r+x][c+y])}
+function draw(){document.getElementById('bigscore').textContent=score;refresh();
+ B.innerHTML='';board.forEach((row,r)=>row.forEach((v,c)=>{let d=document.createElement('div');d.className='cell'+(v?' block':'');if(v)d.style.background=v;d.onclick=()=>place(r,c);B.appendChild(d)}));
+ P.innerHTML='';pieces.forEach((p,i)=>{if(!p){P.appendChild(document.createElement('div'));return}
+  let w=Math.max(...p.s.map(x=>x[1]))+1,h=Math.max(...p.s.map(x=>x[0]))+1,d=document.createElement('div');
+  d.className='piece'+(i==sel?' sel':'');d.style.gridTemplateColumns=`repeat(${w},26px)`;
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++){let x=document.createElement('div'),on=p.s.some(([a,b])=>a==r&&b==c);x.className=on?'block':'empty';if(on)x.style.background=p.c;d.appendChild(x)}
+  d.onclick=()=>{sound('pick');buzz(20);sel=i;draw()};P.appendChild(d)})}
+function place(r,c){if(sel<0)return;let p=pieces[sel];if(!can(p,r,c)){sound('bad');buzz(60);msg(T[lang].nofit);return}
+ p.s.forEach(([x,y])=>board[r+x][c+y]=p.c);score+=p.s.length;pieces[sel]=null;sel=-1;
+ if(!clearLines()){sound('place');buzz(30);comboN=0}
+ if(pieces.every(x=>!x))newPieces();
+ if(score>best){best=score;localStorage.best=best}
+ if(adventure&&score>=level*100){stars++;level=Math.min(10,level+1);localStorage.level=level;localStorage.stars=stars;sound('win');msg('⭐ '+T[lang].level+' '+level+'!')}
+ draw();
+ if(!pieces.some(p=>p&&board.some((row,i)=>row.some((_,j)=>can(p,i,j))))){sound('over');document.getElementById('final').textContent=score;setTimeout(()=>show('over'),700)}}
+function clearLines(){let rows=[],cols=[];
+ for(let i=0;i<S;i++){if(board[i].every(v=>v))rows.push(i);if(board.every(r=>r[i]))cols.push(i)}
+ rows.forEach(r=>board[r].fill(''));cols.forEach(c=>board.forEach(r=>r[c]=''));
+ let n=rows.length+cols.length;
+ if(n){sound('blast');buzz([60,40,90]);comboN+=n;score+=n*10+(n>1?(n-1)*20:0);coins+=n*10;localStorage.coins=coins;
+  let c=document.getElementById('combo');c.innerHTML='COMBO<br>'+comboN;c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
+  msg('✨ '+T[lang].blast+' 🪙+'+n*10);return true}
+ msg('');return false}
+function msg(t){document.getElementById('msg').textContent=t}
+show('home');
+</script></body></html>
