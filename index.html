@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Block Puzzle Blast</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7c3aed">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial;background:linear-gradient(#1e1b4b,#7c3aed);color:#fff;text-align:center;min-height:100vh;padding:15px}
+h1{margin:5px;font-size:30px}
+#score{font-size:22px;font-weight:bold;margin:10px}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(92vw,400px);margin:auto;background:#0005;padding:8px;border-radius:15px}
+.cell{aspect-ratio:1;background:#ffffff22;border-radius:6px}
+.cell.on{background:linear-gradient(135deg,#facc15,#f97316);box-shadow:inset 0 -4px #0003}
+#pieces{display:flex;justify-content:center;gap:18px;margin-top:20px;min-height:110px}
+.piece{display:grid;gap:3px;padding:8px;border:3px solid transparent;border-radius:12px;align-content:start}
+.piece.sel{border-color:#fff;background:#fff2}
+.b{width:26px;height:26px;border-radius:5px;background:linear-gradient(135deg,#22d3ee,#2563eb)}
+.e{width:26px;height:26px}
+button{padding:12px 25px;border:0;border-radius:25px;font-size:18px;font-weight:bold}
+</style></head>
+<body>
+<h1>🧩 Block Puzzle Blast</h1>
+<div id="score">Score: 0 &nbsp; Best: 0</div>
+<div id="board"></div>
+<div id="pieces"></div>
+<button onclick="start()">🔄 New Game</button>
+<p>Pindutin ang block, tapos pindutin kung saan ilalagay sa board.</p>
+<script>
+let board,pieces,sel=-1,score=0,best=+localStorage.best||0;
+const shapes=[[[1]],[[1,1]],[[1],[1]],[[1,1,1]],[[1],[1],[1]],[[1,1],[1,1]],[[1,1,1],[0,1,0]],[[1,0],[1,0],[1,1]],[[0,1],[0,1],[1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]],[[1,1,1,1]],[[1],[1],[1],[1]],[[1,1,1],[1,0,0]],[[1,1,1],[0,0,1]]];
+function start(){board=Array.from({length:8},()=>Array(8).fill(0));score=0;newPieces();draw()}
+function newPieces(){pieces=[0,1,2].map(()=>shapes[Math.random()*shapes.length|0]);sel=-1}
+function draw(){
+ document.getElementById('score').textContent=`Score: ${score}  Best: ${best}`;
+ let bd=document.getElementById('board');bd.innerHTML='';
+ board.flat().forEach((v,i)=>{let d=document.createElement('div');d.className='cell'+(v?' on':'');d.onclick=()=>place(i/8|0,i%8);bd.appendChild(d)});
+ let ps=document.getElementById('pieces');ps.innerHTML='';
+ pieces.forEach((p,i)=>{if(!p)return;let d=document.createElement('div');d.className='piece'+(sel==i?' sel':'');d.style.gridTemplateColumns=`repeat(${p[0].length},26px)`;p.flat().forEach(v=>{let x=document.createElement('div');x.className=v?'b':'e';d.appendChild(x)});d.onclick=()=>{sel=i;draw()};ps.appendChild(d)});
+}
+function can(p,r,c){return p.every((row,y)=>row.every((v,x)=>!v||(r+y<8&&c+x<8&&!board[r+y][c+x])))}
+function place(r,c){
+ if(sel<0)return alert('Piliin muna ang block sa baba');
+ let p=pieces[sel];if(!can(p,r,c))return;
+ p.forEach((row,y)=>row.forEach((v,x)=>{if(v){board[r+y][c+x]=1;score++}}));
+ pieces[sel]=null;sel=-1;clearLines();
+ if(pieces.every(x=>!x))newPieces();
+ if(score>best){best=score;localStorage.best=best}
+ draw();
+ if(!pieces.some(p=>p&&board.some((row,y)=>row.some((_,x)=>can(p,y,x)))))setTimeout(()=>alert('Game Over! Score: '+score),200);
+}
+function clearLines(){
+ let rows=[],cols=[];
+ for(let i=0;i<8;i++){if(board[i].every(v=>v))rows.push(i);if(board.every(r=>r[i]))cols.push(i)}
+ rows.forEach(r=>board[r].fill(0));cols.forEach(c=>board.forEach(r=>r[c]=0));
+ score+=(rows.length+cols.length)*10;
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+start();
+</script></body></html>
